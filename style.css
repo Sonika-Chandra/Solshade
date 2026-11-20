@@ -1,0 +1,292 @@
+/* Theia styles.
+   Person B: use only the variables in :root so both halves match. */
+:root {
+  --stage-h: 300px;     /* phone: height of the flower area at the bottom */
+  --bg: #05070F;          /* page background */
+  --surface: #0A1020;     /* cards / panels */
+  --surface-2: #060B18;   /* tiles inside cards */
+  --track: #14203A;       /* empty part of bars */
+  --neon: #2EC5FF;        /* main neon blue */
+  --neon-bright: #8FE6FF; /* numbers, highlights */
+  --text: #E6F4FF;
+  --text-soft: #CFE9FF;
+  --muted: #8FA9C6;       /* labels (passes 4.5:1 on --surface) */
+  --line: rgba(46, 197, 255, 0.22);
+  --line-strong: rgba(46, 197, 255, 0.35);
+
+  --font-display: 'Space Grotesk', system-ui, sans-serif;
+  --font-body: 'Inter', system-ui, sans-serif;
+
+  --radius-card: 18px;
+  --radius-control: 12px;
+  --ease-turn: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --turn-time: 0.55s;
+}
+
+* { box-sizing: border-box; }
+
+html, body, #root { height: 100%; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+button { font: inherit; color: inherit; }
+
+input[type='range'] { accent-color: var(--neon); }
+
+/* Respect people who turn off animations in their phone settings */
+@media (prefers-reduced-motion: reduce) {
+  :root { --turn-time: 0s; }
+}
+
+
+/* ================= Header ================= */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand-name {
+  font: 700 26px var(--font-display);
+  letter-spacing: 0.5px;
+  color: var(--neon);
+}
+.brand-version {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--bg);
+  background: var(--neon);
+  border-radius: 6px;
+  padding: 2px 6px;
+}
+
+.chips { display: flex; gap: 8px; flex-wrap: wrap; margin: 0; padding: 0; list-style: none; }
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--text-soft);
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  padding: 6px 12px;
+}
+.chip-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--neon); }
+
+@media (max-width: 760px) {
+  .brand-name { font-size: 22px; }
+  .brand-version, .chip-demo { display: none; }
+  .chip { font-size: 12px; padding: 5px 10px; }
+}
+
+
+/* ================= Flower ================= */
+.flower {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transform-origin: 50% 50%;
+  transition: transform var(--turn-time) var(--ease-turn);
+  will-change: transform;
+}
+
+
+/* ================= Option ring ================= */
+/* The ring is a 0×0 box placed exactly at the flower's centre. */
+.ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+}
+
+.ring-arm {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transition: transform var(--turn-time) var(--ease-turn), opacity 0.25s;
+}
+.ring-arm.no-anim { transition: none; }
+.ring-arm.hidden { opacity: 0; pointer-events: none; }
+
+.ring-option {
+  /* centre the dot (not the whole button) on the arm's end point */
+  transform: translate(-50%, -28px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 120px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ring-dot {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--bg);
+  border: 2px solid var(--neon);
+  color: var(--neon-bright);
+  transition: background 0.25s, box-shadow 0.25s, color 0.25s, transform 0.25s;
+}
+.ring-option:hover .ring-dot { box-shadow: 0 0 14px rgba(46, 197, 255, 0.55); }
+.ring-option:focus-visible { outline: none; }
+.ring-option:focus-visible .ring-dot { outline: 2px solid var(--text); outline-offset: 3px; }
+
+.ring-option.selected .ring-dot {
+  background: var(--neon);
+  color: var(--bg);
+  box-shadow: 0 0 24px var(--neon);
+  transform: scale(1.08);
+}
+
+.ring-label {
+  font: 600 15px var(--font-display);
+  color: var(--text);
+  text-shadow: 0 0 6px var(--bg), 0 0 12px var(--bg);
+  white-space: nowrap;
+}
+.ring-sub {
+  margin-top: -3px;
+  font-size: 12px;
+  color: var(--muted);
+  text-shadow: 0 0 6px var(--bg);
+}
+.ring-option.selected .ring-sub { color: var(--neon-bright); }
+
+
+/* ================= Layout =================
+   Laptop: panel on the left, the whole flower on the right with all four
+   options around it.
+   Phone (the @media rule): panel on top, the flower rising from the bottom
+   edge with three options on the arc. */
+
+.app {
+  min-height: 100%;
+  padding: 20px 32px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.layout {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(320px, 560px) minmax(0, 1fr);
+  gap: 32px;
+  align-items: center;
+}
+
+.stage {
+  position: relative;
+  height: calc(100vh - 110px);
+  min-height: 560px;
+  max-height: 760px;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: pan-y; /* the browser handles vertical scrolling, we handle sideways swipes */
+  cursor: grab;
+}
+.stage:active { cursor: grabbing; }
+
+/* The anchor is a 0×0 point at the flower's centre; the flower and the
+   options hang off it. Laptop: the middle of the stage. */
+.anchor {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+}
+.flower-holder {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.turn-hint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  margin: 0;
+  text-align: right; /* laptop: bottom-right corner, clear of the bottom option */
+  font-size: 12px;
+  color: var(--muted);
+  text-shadow: 0 0 6px var(--bg), 0 0 10px var(--bg);
+  pointer-events: none;
+}
+
+/* ---------- Phone ---------- */
+@media (max-width: 760px) {
+  .app { padding: 16px 16px 0; gap: 16px; }
+
+  .layout {
+    display: block;
+    /* leave room so the panel never hides behind the flower */
+    padding-bottom: calc(var(--stage-h) + 16px);
+  }
+
+  .stage {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: var(--stage-h);
+    min-height: 0;
+    max-height: none;
+    padding-bottom: env(safe-area-inset-bottom);
+    overflow: hidden;
+    /* fade the panel out behind the flower area */
+    background: linear-gradient(to bottom, transparent, var(--bg) 40px);
+  }
+
+  /* the flower's centre sits just below the bottom edge */
+  .anchor { top: calc(100% + 12px); }
+
+  .turn-hint { bottom: calc(12px + env(safe-area-inset-bottom)); text-align: center; }
+}
+
+/* ================= Panels (Person B) ================= */
+/* Person B owns this section. Uses only the :root variables. */
+.panel-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  padding: 20px;
+}
+.panel-title { margin: 0; font: 600 22px var(--font-display); }
+.panel-subtitle { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+.panel-body { margin-top: 16px; display: flex; flex-direction: column; gap: 14px; }
+.panel-placeholder {
+  margin: 0;
+  padding: 14px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-control);
+  font-size: 13px;
+  color: var(--muted);
+}
+.big-number { font: 700 40px var(--font-display); color: var(--neon-bright); }
+
+.placeholder-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; font-size: 14px; }
+.placeholder-list span { display: inline-block; width: 52px; color: var(--muted); }
+
+
+.chip-demo[hidden] { display: none; }

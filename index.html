@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <!-- Without this line, phones show a zoomed-out desktop page -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#05070F">
+  <title>Theia – Smart Blinds</title>
+
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="manifest" href="manifest.json">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+
+    <header class="header">
+      <div class="brand">
+        <svg class="brand-logo" width="30" height="30" viewBox="-240 -240 480 480" aria-hidden="true">
+          <path class="flower-main" fill="none" stroke="var(--neon)" stroke-linejoin="round" stroke-linecap="round"></path>
+        </svg>
+        <span class="brand-name">Theia</span>
+      </div>
+    </header>
+
+    <main class="layout">
+      <!-- The selected option's panel is drawn in here by script.js -->
+      <div class="col-panel" id="panel"></div>
+
+      <!-- The flower + options. Swipe / drag / arrow keys turn it. -->
+      <div class="stage" id="stage">
+        <div class="anchor">
+          <div class="flower-holder">
+            <svg class="flower" id="flower" viewBox="-300 -300 600 600" aria-hidden="true">
+              <defs>
+                <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+                  <feGaussianBlur stdDeviation="6" result="blur"></feGaussianBlur>
+                  <feMerge><feMergeNode in="blur"></feMergeNode><feMergeNode in="SourceGraphic"></feMergeNode></feMerge>
+                </filter>
+              </defs>
+              <g id="back-rings"></g>
+              <path class="flower-main" fill="none" stroke="var(--neon)" stroke-linejoin="round" stroke-linecap="round" filter="url(#glow)"></path>
+            </svg>
+          </div>
+          <!-- option buttons are added here by script.js -->
+          <div class="ring" id="ring" role="tablist" aria-label="Sections"></div>
+        </div>
+        <p class="turn-hint" id="turn-hint"></p>
+      </div>
+    </main>
+  </div>
+
+  <!-- Plain scripts (no modules), so the page also works when opened straight from the folder -->
+  <script src="flowerPath.js"></script>
+  <script src="data.js"></script>
+  <script src="panels.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
