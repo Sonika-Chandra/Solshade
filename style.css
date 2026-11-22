@@ -296,7 +296,7 @@ input[type='range'] { accent-color: var(--neon); }
   display: grid;
   grid-template-columns: repeat(10, 1fr);
   gap: 6px;
-  height: 300px;
+  height: 150px;
   padding: 14px;
   background: var(--surface-2);
   border: 1px solid var(--line);
