@@ -10,8 +10,10 @@ const DEMO_STATUS = {
   indoorTemp: 24,
   outdoorTemp: 33,
   lux: 420,
-  targetLux: 500,      // brightness the user wants indoors
-  targetTemp: 23,      // indoor temperature the user wants
+  minLux: 500,      // brightness the user wants indoors
+  maxLux: 1000,     // maximum brightness allowed
+  minTemp: 23,
+  maxTemp: 26,     
   windows: [
     { id: 1, name: 'Window 1', angle: 35 },
     { id: 2, name: 'Window 2', angle: 35 },

@@ -21,30 +21,26 @@ const placeholder = (text) => `<p class="panel-placeholder">${text}</p>`;
 const PANELS = {
    light: (s) => card('Light', 'Daylight let in through the slats', `
     <div class="big-number">${s.lux} lux</div>
-    <div class="meter" aria-hidden="true">
-      <div class="meter-fill" style="width:${pct(s.lux, MAX_LUX)}%"></div>
+       <div class="control">
+      <label class="control-label" for="min-lux">Minimum brightness <strong id="lux-min-readout">${s.minLux} lux</strong></label>
+      <input type="range" id="min-lux" min="0" max="${s.maxLux}" step="10" value="${s.minLux}">
     </div>
-
-    <div class="control">
-      <label class="control-label" for="lux-target">
-        Target brightness <strong id="lux-target-readout">${s.targetLux} lux</strong>
-      </label>
-      <input type="range" id="lux-target" min="0" max="${MAX_LUX}" step="10" value="${s.targetLux}">
-    </div>`),
+       <div class="control">
+       <label class="control-label" for="max-lux">Maximum brightness <strong id="lux-max-readout">${s.maxLux} lux</strong></label>
+       <input type="range" id="max-lux" min="${s.minLux}" max="${MAX_LUX}" step="10" value="${s.maxLux}">
+       </div>`),
 
   temp: (s) => card('Temperature', 'Blocking solar heat to ease the AC', `
     <div class="big-number">${s.indoorTemp}°C inside</div>
 
-    <div class="stat-row">
-      <div class="stat"><span class="stat-label">Outside</span><span class="stat-value">${s.outdoorTemp}°C</span></div>
-      <div class="stat"><span class="stat-label">Outside vs inside</span><span class="stat-value">${signed(s.outdoorTemp - s.indoorTemp)}°C</span></div>
+    <div class="control">
+      <label class="control-label" for="min-temp">Minimum temperature <strong id="temp-min-readout">${s.minTemp}°C</strong></label>
+      <input type="range" id="min-temp" min="18" max="${s.maxTemp}" value="${s.minTemp}">
     </div>
 
     <div class="control">
-      <label class="control-label" for="temp-target">
-        Target temperature <strong id="temp-target-readout">${s.targetTemp}°C</strong>
-      </label>
-      <input type="range" id="temp-target" min="18" max="30" value="${s.targetTemp}">
+      <label class="control-label" for="max-temp">Maximum temperature <strong id="temp-max-readout">${s.maxTemp}°C</strong></label>
+      <input type="range" id="max-temp" min="${s.minTemp}" max="30" value="${s.maxTemp}">
     </div>`),
     manual: (s) => card('Manual control', 'Auto mode resumes at 18:30', `
     <div class="big-number" id="angle-readout">${s.angle}°</div>
@@ -148,18 +144,36 @@ panelBox.addEventListener('click', (e) => {
 // ---------- Light and Temperature behaviour ----------
 // While dragging: update the number next to the slider and remember the value
 panelBox.addEventListener('input', (e) => {
-  if (e.target.id === 'lux-target') {
-    DEMO_STATUS.targetLux = Number(e.target.value);
-    document.getElementById('lux-target-readout').textContent = e.target.value + ' lux';
+  // Minimum lux slider
+if (e.target.id === 'min-lux') {
+    DEMO_STATUS.minLux = Number(e.target.value);
+    document.getElementById('max-lux').min = e.target.value;
+    document.getElementById('lux-min-readout').textContent = e.target.value + ' lux';
+}
+// Maximum lux slider
+if (e.target.id === 'max-lux') {
+    DEMO_STATUS.maxLux = Number(e.target.value);
+    document.getElementById('min-lux').max = e.target.value;
+    document.getElementById('lux-max-readout').textContent = e.target.value + ' lux';
+}
+  //min temp slider
+  if (e.target.id === 'min-temp') {
+    DEMO_STATUS.minTemp = Number(e.target.value);
+    document.getElementById('max-temp').min = e.target.value; // keep the max slider above the min
+    document.getElementById('temp-min-readout').textContent = e.target.value + '°C';
   }
-  if (e.target.id === 'temp-target') {
-    DEMO_STATUS.targetTemp = Number(e.target.value);
-    document.getElementById('temp-target-readout').textContent = e.target.value + '°C';
+  //max temp slider
+  if (e.target.id === 'max-temp') {
+    DEMO_STATUS.maxTemp = Number(e.target.value);
+    document.getElementById('min-temp').max = e.target.value; // keep the min slider below the max
+    document.getElementById('temp-max-readout').textContent = e.target.value + '°C';
   }
 });
 
 // On release: this is where the requests will be sent later
 panelBox.addEventListener('change', (e) => {
-  if (e.target.id === 'lux-target') console.log('would send target lux:', Number(e.target.value));
-  if (e.target.id === 'temp-target') console.log('would send target temp:', Number(e.target.value));
+  if (e.target.id === 'min-lux') console.log('would send minimum lux:', Number(e.target.value));
+  if (e.target.id === 'max-lux') console.log('would send maximum lux:', Number(e.target.value));
+  if (e.target.id === 'min-temp') console.log('would send minimum temp:', Number(e.target.value));
+  if (e.target.id === 'max-temp') console.log('would send maximum temp:', Number(e.target.value));
 });
