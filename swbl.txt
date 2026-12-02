@@ -1,0 +1,111 @@
+#include <ESP32Servo.h>
+#include <DHT.h>
+#include <Wire.h>
+#include <BH1750.h>
+#include <WiFi.h>
+#include <HTTPClient.h>
+#define SERVO_PIN 10   //servo motor
+#define DHT_PIN 3      // temp sensor
+#define DHTTYPE DHT11  //temp sensor
+#define SDA_PIN 6      //light sensor
+#define SCL_PIN 7      // light sensor
+#define T_low 24
+#define T_high 33
+#define L_min 10000  //lux
+#define L_max 50000  //lux
+#define alphaa 0.3   //minimum closure coefficent
+//Servo Motor
+#define theta_closed 90
+#define theta_open 0
+//Wifi
+const char* WIFI_SSID = "your_wifi_name";
+const char* WIFI_PASS = "your_wifi_password";
+const char* SERVER_URL = "http://YOUR_SERVER_IP:5000/data";
+//
+DHT dht(DHT_PIN, DHTTYPE);
+Servo motor;
+BH1750 lightMeter;
+float temp_factor() {
+  float T = dht.readTemperature();
+  if (isnan(T)) return 0;
+  float w;
+  w = T - T_low;
+  w = w / (T_high - T_low);
+  if (w < 0) {
+    return 0;
+  }
+  if (w > 1) {
+    return 1;
+  }
+  return w;
+}
+float light_factor() {
+  float L = lightMeter.readLightLevel();
+  float s;
+  s = L - L_min;
+  s = s / (L_max - L_min);
+  if (s < 0) {
+    return 0;
+  }
+  if (s > 1) {
+    return 1;
+  }
+  return s;
+}
+void sendData(float w, float s, float C, int theta) {
+  if (WiFi.status() != WL_CONNECTED) {
+    WiFi.reconnect();
+    return;
+  }
+  HTTPClient http;
+  http.setConnectTimeout(2000);  // don't stall the blinds if the server is down
+  http.setTimeout(2000);
+  if (!http.begin(SERVER_URL)) {
+    Serial.println("HTTP begin failed");
+    return;
+  }
+  http.addHeader("Content-Type", "application/json");
+
+  char body[128];
+  snprintf(body, sizeof(body),
+           "{\"w\":%.3f,\"s\":%.3f,\"C\":%.3f,\"theta\":%d}",
+           w, s, C, theta);
+
+  int code = http.POST(body);
+  if (code > 0) {
+    Serial.printf("POST status: %d\n", code);  // 200 = success
+  } else {
+    Serial.printf("POST failed: %s\n", http.errorToString(code).c_str());
+  }
+  http.end();
+}
+void setup() {
+  Serial.begin(115200);
+  motor.setPeriodHertz(50);
+  motor.attach(SERVO_PIN, 500, 2400);
+
+  dht.begin();
+  Wire.begin(SDA_PIN, SCL_PIN);
+  lightMeter.begin();
+  delay(2000);
+  WiFi.begin(WIFI_SSID, WIFI_PASS);
+  while (WiFi.status() != WL_CONNECTED) {
+    delay(500);
+    Serial.print(".");
+  }
+  Serial.println(WiFi.localIP());
+}
+void loop() {
+  float w = temp_factor();
+  Serial.println(w);
+  float s = light_factor();
+  Serial.println(s);
+  float C = s * (alphaa + (1 - alphaa) * w);
+  Serial.println(C);
+  float theta_f = theta_open + C * (theta_closed - theta_open);
+  int theta = theta_f;
+  Serial.println(theta);
+  motor.write(theta);
+  sendData(w, s, C, theta);
+  delay(2000);
+}
