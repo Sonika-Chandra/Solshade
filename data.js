@@ -15,7 +15,7 @@ const DEMO_STATUS = {
   glareFactor:  0.5,  
   minTemp: 23,
   maxTemp: 26,   
-  mode: 'manual',  
+  mode: 'auto',  
   windows: [
     { id: 1, name: 'Window 1', angle: 35 },
     { id: 2, name: 'Window 2', angle: 35 },

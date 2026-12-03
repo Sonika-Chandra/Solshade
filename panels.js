@@ -56,7 +56,8 @@ manual: (s) => card('Angle Control', 'Adjust your blinds manually or automatical
                ${s.mode === 'auto' ? 'checked' : ''}>
         <span class="switch-slider"></span>
     </label>
-</div>
+    </div>
+
     <div class="big-number" id="angle-readout">${s.angle}°</div>
 
     <div class="slat-preview" id="slat-preview" style="--tilt:${s.angle}" aria-hidden="true">
@@ -64,12 +65,15 @@ manual: (s) => card('Angle Control', 'Adjust your blinds manually or automatical
     </div>
 
     <input type="range" class="angle-slider" id="angle-slider"
-           min="0" max="${MAX_ANGLE}" value="${s.angle}" aria-label="Blind angle">
+           min="0" max="${MAX_ANGLE}" value="${s.angle}" ${s.mode === 'auto' ? 'disabled' : ''} aria-label="Blind angle">
 
+           
     <div class="preset-row">
-      <button type="button" class="preset" data-angle="0">0°</button>
-      <button type="button" class="preset" data-angle="90">90°</button>
+    <button type="button" class="preset" data-angle="0"
+        ${s.mode === 'auto' ? 'disabled' : ''}>0°</button>
 
+    <button type="button" class="preset" data-angle="90"
+        ${s.mode === 'auto' ? 'disabled' : ''}>90°</button>
     </div>`),
 
   schedule: (s) => card('Schedule', 'Today', `
