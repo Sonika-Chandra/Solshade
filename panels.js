@@ -21,14 +21,19 @@ const placeholder = (text) => `<p class="panel-placeholder">${text}</p>`;
 const PANELS = {
    light: (s) => card('Light', 'Daylight let in through the slats', `
     <div class="big-number">${s.lux} lux</div>
-       <div class="control">
+    <div class="control">
       <label class="control-label" for="min-lux">Minimum brightness <strong id="lux-min-readout">${s.minLux} lux</strong></label>
       <input type="range" id="min-lux" min="0" max="${s.maxLux}" step="10" value="${s.minLux}">
     </div>
-       <div class="control">
+    <div class="control">
        <label class="control-label" for="max-lux">Maximum brightness <strong id="lux-max-readout">${s.maxLux} lux</strong></label>
        <input type="range" id="max-lux" min="${s.minLux}" max="${MAX_LUX}" step="10" value="${s.maxLux}">
-       </div>`),
+       </div>
+    </div>
+    <div class="control">
+       <label class="control-label" for="glare-factor">Glare factor <strong id="glare-factor-readout">${s.glareFactor}</strong></label>
+       <input type="range" id="glare-factor" min="0" max="1" step="0.1" value="${s.glareFactor}">
+    </div>`),
 
   temp: (s) => card('Temperature', 'Blocking solar heat to ease the AC', `
     <div class="big-number">${s.indoorTemp}°C inside</div>
@@ -42,7 +47,16 @@ const PANELS = {
       <label class="control-label" for="max-temp">Maximum temperature <strong id="temp-max-readout">${s.maxTemp}°C</strong></label>
       <input type="range" id="max-temp" min="${s.minTemp}" max="30" value="${s.maxTemp}">
     </div>`),
-    manual: (s) => card('Manual control', 'Auto mode resumes at 18:30', `
+manual: (s) => card('Angle Control', 'Adjust your blinds manually or automatically', `
+
+   <div class="mode-switch">
+    <span>Auto mode</span>
+    <label class="switch">
+        <input type="checkbox" id="auto-toggle"
+               ${s.mode === 'auto' ? 'checked' : ''}>
+        <span class="switch-slider"></span>
+    </label>
+</div>
     <div class="big-number" id="angle-readout">${s.angle}°</div>
 
     <div class="slat-preview" id="slat-preview" style="--tilt:${s.angle}" aria-hidden="true">
@@ -167,6 +181,12 @@ if (e.target.id === 'max-lux') {
     DEMO_STATUS.maxTemp = Number(e.target.value);
     document.getElementById('min-temp').max = e.target.value; // keep the min slider below the max
     document.getElementById('temp-max-readout').textContent = e.target.value + '°C';
+  }
+
+  // glare factor slider
+  if (e.target.id === 'glare-factor') {
+    DEMO_STATUS.glareFactor = Number(e.target.value);
+    document.getElementById('glare-factor-readout').textContent = e.target.value;
   }
 });
 

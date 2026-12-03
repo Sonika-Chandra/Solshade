@@ -6,7 +6,7 @@
 const OPTIONS = [
   { id: 'light',    label: 'Light',          icon: 'sun' },
   { id: 'temp',     label: 'Temperature',    icon: 'thermometer' },
-  { id: 'manual',   label: 'Manual control', icon: 'blinds' },
+  { id: 'manual',   label: 'Angle Control', icon: 'blinds' },
   { id: 'schedule', label: 'Schedule',       icon: 'clock' },
 ];
 
@@ -215,4 +215,19 @@ getStatus().then((s) => {
   status = s;
   renderStatus();
   render();
+});
+
+// toggle
+panelBox.addEventListener('change', (e) => {
+    if (e.target.id !== 'auto-toggle') return;
+
+    DEMO_STATUS.mode = e.target.checked ? 'auto' : 'manual';
+
+    document.getElementById('angle-slider').disabled = e.target.checked;
+
+    panelBox.querySelectorAll('[data-angle]').forEach(btn => {
+        btn.disabled = e.target.checked;
+    });
+
+    console.log('Mode:', DEMO_STATUS.mode);
 });
