@@ -152,15 +152,11 @@ function render() {
   hint.textContent = isMobile ? '‹ swipe to turn ›' : '← → or drag to turn · click an option';
 }
 
+// Updates the small labels under each option on the ring
 function renderStatus() {
-  document.getElementById('chip-zone').textContent = status.zone;
-  document.getElementById('chip-mode').textContent = status.mode === 'auto' ? 'Auto mode' : 'Manual mode';
-  document.getElementById('chip-mode-dot').style.background = status.mode === 'auto' ? '#7CFFC4' : '#FFB547';
-  document.getElementById('chip-demo').hidden = !status.demo;
-
   const subs = {
-    light: `${status.lux} lux`,
-    temp: `${status.indoorTemp}°C inside`,
+    light: `${status.lux ?? '—'} lux`,
+    temp: `${status.indoorTemp ?? '—'}°C inside`,
     manual: status.windows[1]?.name ?? '',
     schedule: 'Next 15:30',
   };
@@ -211,11 +207,34 @@ window.addEventListener('resize', () => {
 
 renderStatus();
 render();
-getStatus().then((s) => {
-  status = s;
+
+// ---------- Live data: ask the ESP32 every 5 seconds ----------
+
+const POLL_MS = 5000;
+
+// Don't redraw the panel while someone is dragging a slider or typing in a box,
+// or it would jump back under their finger.
+let pointerInPanel = false;
+panel.addEventListener('pointerdown', () => { pointerInPanel = true; });
+window.addEventListener('pointerup', () => { pointerInPanel = false; });
+window.addEventListener('pointercancel', () => { pointerInPanel = false; });
+
+function panelBusy() {
+  const el = document.activeElement;
+  const typing = panel.contains(el) && el.matches('input:not([type="range"])');
+  return pointerInPanel || typing;
+}
+
+let lastShown = '';
+
+async function poll() {
+  status = await getStatus();
+  const snapshot = JSON.stringify(status);
+  if (snapshot === lastShown || panelBusy()) return; // nothing new, or user is busy
+  lastShown = snapshot;
   renderStatus();
   render();
-});
+}
 
 // toggle
 panelBox.addEventListener('change', (e) => {
@@ -231,3 +250,8 @@ panelBox.addEventListener('change', (e) => {
 
     console.log('Mode:', DEMO_STATUS.mode);
 });
+  panel.innerHTML = PANELS[OPTIONS[mod(rot, 4)].id](status); // only the panel, not the flower
+
+
+poll();
+setInterval(poll, POLL_MS);

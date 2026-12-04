@@ -3,8 +3,11 @@
 // Contract with Person A: each panel is a function that takes `status`
 // and returns an HTML string. script.js puts it inside #panel.
 
-const MAX_ANGLE = 180; // change to 90 here once your teammate confirms the range
-const MAX_LUX = 1000;
+const MAX_ANGLE = 90;   // matches theta_closed in the ESP32 code (0 = open, 90 = closed)
+const MAX_LUX = 60000;  // the sensor measures sunlight on the window: 10,000-50,000 lux
+const LUX_STEP = 500;
+const MIN_TEMP_LIMIT = 15; // range of the temperature sliders, in °C
+const MAX_TEMP_LIMIT = 45;
 const pct = (value, max) => Math.min(100, Math.max(0, (value / max) * 100)); // 0 to 100 for the bar
 const signed = (n) => (n > 0 ? '+' : '') + n;                                // 5 becomes +5
 function card(title, subtitle, body) {
@@ -20,14 +23,14 @@ const placeholder = (text) => `<p class="panel-placeholder">${text}</p>`;
 
 const PANELS = {
    light: (s) => card('Light', 'Daylight let in through the slats', `
-    <div class="big-number">${s.lux} lux</div>
-    <div class="control">
+    <div class="big-number">${s.lux ?? '—'} lux</div>
+       <div class="control">
       <label class="control-label" for="min-lux">Minimum brightness <strong id="lux-min-readout">${s.minLux} lux</strong></label>
-      <input type="range" id="min-lux" min="0" max="${s.maxLux}" step="10" value="${s.minLux}">
+      <input type="range" id="min-lux" min="0" max="${s.maxLux}" step="${LUX_STEP}" value="${s.minLux}">
     </div>
     <div class="control">
        <label class="control-label" for="max-lux">Maximum brightness <strong id="lux-max-readout">${s.maxLux} lux</strong></label>
-       <input type="range" id="max-lux" min="${s.minLux}" max="${MAX_LUX}" step="10" value="${s.maxLux}">
+       <input type="range" id="max-lux" min="${s.minLux}" max="${MAX_LUX}" step="${LUX_STEP}" value="${s.maxLux}">
        </div>
     </div>
     <div class="control">
@@ -36,16 +39,16 @@ const PANELS = {
     </div>`),
 
   temp: (s) => card('Temperature', 'Blocking solar heat to ease the AC', `
-    <div class="big-number">${s.indoorTemp}°C inside</div>
+    <div class="big-number">${s.indoorTemp ?? '—'}°C inside</div>
 
     <div class="control">
       <label class="control-label" for="min-temp">Minimum temperature <strong id="temp-min-readout">${s.minTemp}°C</strong></label>
-      <input type="range" id="min-temp" min="18" max="${s.maxTemp}" value="${s.minTemp}">
+      <input type="range" id="min-temp" min="${MIN_TEMP_LIMIT}" max="${s.maxTemp}" value="${s.minTemp}">
     </div>
 
     <div class="control">
       <label class="control-label" for="max-temp">Maximum temperature <strong id="temp-max-readout">${s.maxTemp}°C</strong></label>
-      <input type="range" id="max-temp" min="${s.minTemp}" max="30" value="${s.maxTemp}">
+      <input type="range" id="max-temp" min="${s.minTemp}" max="${MAX_TEMP_LIMIT}" value="${s.maxTemp}">
     </div>`),
 manual: (s) => card('Angle Control', 'Adjust your blinds manually or automatically', `
 
@@ -194,10 +197,8 @@ if (e.target.id === 'max-lux') {
   }
 });
 
-// On release: this is where the requests will be sent later
+// On release ('change', not 'input'): send once, not for every pixel of the drag
+const THRESHOLD_SLIDERS = ['min-lux', 'max-lux', 'min-temp', 'max-temp'];
 panelBox.addEventListener('change', (e) => {
-  if (e.target.id === 'min-lux') console.log('would send minimum lux:', Number(e.target.value));
-  if (e.target.id === 'max-lux') console.log('would send maximum lux:', Number(e.target.value));
-  if (e.target.id === 'min-temp') console.log('would send minimum temp:', Number(e.target.value));
-  if (e.target.id === 'max-temp') console.log('would send maximum temp:', Number(e.target.value));
+  if (THRESHOLD_SLIDERS.includes(e.target.id)) sendThresholds(DEMO_STATUS);
 });
