@@ -13,7 +13,7 @@ const DEMO_STATUS = {
   outdoorTemp: 33,
   lux: 420,
   minLux: 500,      // below this much light, the blinds stay open
-  maxLux: 1000,     // at this much light, the blinds close fully
+  maxLux: 5000,     // at this much light, the blinds close fully
   glareFactor:  0.5,  
   minTemp: 23, // below this, temperature doesn't add to the closing
   maxTemp: 26,   // at this, temperature counts fully

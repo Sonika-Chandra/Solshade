@@ -155,9 +155,9 @@ function render() {
 // Updates the small labels under each option on the ring
 function renderStatus() {
   const subs = {
-    light: `${status.lux ?? '—'} lux`,
+    light: `${status.lux ?? '—'}`,
     temp: `${status.indoorTemp ?? '—'}°C inside`,
-    manual: status.windows[1]?.name ?? '',
+    manual: '',
     schedule: 'Next 15:30',
   };
   arms.forEach((arm, i) => {

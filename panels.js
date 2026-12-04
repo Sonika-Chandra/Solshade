@@ -4,8 +4,8 @@
 // and returns an HTML string. script.js puts it inside #panel.
 
 const MAX_ANGLE = 90;   // matches theta_closed in the ESP32 code (0 = open, 90 = closed)
-const MAX_LUX = 60000;  // the sensor measures sunlight on the window: 10,000-50,000 lux
-const LUX_STEP = 500;
+const MAX_LUX = 5000;  // the sensor measures sunlight on the window
+const LUX_STEP = 50;
 const MIN_TEMP_LIMIT = 15; // range of the temperature sliders, in °C
 const MAX_TEMP_LIMIT = 45;
 const pct = (value, max) => Math.min(100, Math.max(0, (value / max) * 100)); // 0 to 100 for the bar
@@ -23,13 +23,13 @@ const placeholder = (text) => `<p class="panel-placeholder">${text}</p>`;
 
 const PANELS = {
    light: (s) => card('Light', 'Daylight let in through the slats', `
-    <div class="big-number">${s.lux ?? '—'} lux</div>
+    <div class="big-number">${s.lux ?? '—'}</div>
        <div class="control">
-      <label class="control-label" for="min-lux">Minimum brightness <strong id="lux-min-readout">${s.minLux} lux</strong></label>
+      <label class="control-label" for="min-lux">Minimum brightness <strong id="lux-min-readout">${s.minLux} </strong></label>
       <input type="range" id="min-lux" min="0" max="${s.maxLux}" step="${LUX_STEP}" value="${s.minLux}">
     </div>
     <div class="control">
-       <label class="control-label" for="max-lux">Maximum brightness <strong id="lux-max-readout">${s.maxLux} lux</strong></label>
+       <label class="control-label" for="max-lux">Maximum brightness <strong id="lux-max-readout">${s.maxLux} </strong></label>
        <input type="range" id="max-lux" min="${s.minLux}" max="${MAX_LUX}" step="${LUX_STEP}" value="${s.maxLux}">
        </div>
     </div>
@@ -169,13 +169,13 @@ panelBox.addEventListener('input', (e) => {
 if (e.target.id === 'min-lux') {
     DEMO_STATUS.minLux = Number(e.target.value);
     document.getElementById('max-lux').min = e.target.value;
-    document.getElementById('lux-min-readout').textContent = e.target.value + ' lux';
+    document.getElementById('lux-min-readout').textContent = e.target.value;
 }
 // Maximum lux slider
 if (e.target.id === 'max-lux') {
     DEMO_STATUS.maxLux = Number(e.target.value);
     document.getElementById('min-lux').max = e.target.value;
-    document.getElementById('lux-max-readout').textContent = e.target.value + ' lux';
+    document.getElementById('lux-max-readout').textContent = e.target.value;
 }
   //min temp slider
   if (e.target.id === 'min-temp') {
