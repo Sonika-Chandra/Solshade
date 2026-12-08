@@ -248,7 +248,7 @@ panelBox.addEventListener('change', (e) => {
         btn.disabled = e.target.checked;
     });
 
-    console.log('Mode:', DEMO_STATUS.mode);
+    setMode(e.target.checked ? 1 : 0); // 1 = auto, 0 = manual
 });
   panel.innerHTML = PANELS[OPTIONS[mod(rot, 4)].id](status); // only the panel, not the flower
 

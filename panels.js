@@ -110,7 +110,7 @@ panelBox.addEventListener('input', (e) => {
 // 'change' fires once when you let go: later, this is where the request is sent
 panelBox.addEventListener('change', (e) => {
   if (e.target.id === 'angle-slider') {
-    console.log('would send angle:', Number(e.target.value));
+    setAngle(Number(e.target.value)); // sent once, when the slider is released
   }
 });
 
@@ -121,7 +121,7 @@ panelBox.addEventListener('click', (e) => {
   const angle = Number(btn.dataset.angle);
   document.getElementById('angle-slider').value = angle;
   showAngle(angle);
-  console.log('would send angle:', angle);
+  setAngle(angle);
 });
 
 // ---------- Schedule behaviour ----------

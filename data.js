@@ -97,3 +97,55 @@ function sendThresholds(s) {
     .then((msg) => console.log('ESP32:', msg))
     .catch((err) => console.warn('Could not send thresholds:', err.message));
 }
+
+// ---------- Auto / manual mode and angle (Angle Control panel) ----------
+
+// Tells the ESP32 to run automatically (1) or follow the slider (0).
+async function setMode(val) { // pass 1 for Auto, 0 for Manual
+  if (DEMO_STATUS.demo) {
+    console.log('ESP32 not connected, would send mode:', val);
+    return;
+  }
+  const formData = new URLSearchParams();
+  formData.append('auto', val);
+
+  try {
+    const response = await fetch('/set/mode', {
+      method: 'POST',
+      body: formData,
+    });
+
+    if (response.ok) {
+      console.log('ESP32 says:', await response.text());
+    } else {
+      console.error('Failed to set mode:', response.status);
+    }
+  } catch (error) {
+    console.error('Network error:', error);
+  }
+}
+
+// Moves the blinds to this angle (only has an effect in manual mode).
+async function setAngle(angle) {
+  if (DEMO_STATUS.demo) {
+    console.log('ESP32 not connected, would send angle:', angle);
+    return;
+  }
+  const formData = new URLSearchParams();
+  formData.append('angle', angle);
+
+  try {
+    const response = await fetch('/set/angle', {
+      method: 'POST',
+      body: formData,
+    });
+
+    if (response.ok) {
+      console.log('ESP32 says:', await response.text());
+    } else {
+      console.error('Failed to set angle:', response.status);
+    }
+  } catch (error) {
+    console.error('Network error:', error);
+  }
+}
