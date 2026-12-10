@@ -52,9 +52,20 @@ async function getNumber(path) {
 
 // Live values are copied INTO DEMO_STATUS (not a new object), so zone, windows,
 // schedule and the thresholds are kept, and panels.js keeps working.
+async function getThresholds() {                                   // ← NEW (step 1)
+  const response = await fetch('/get/thresholds', { cache: 'no-store' });
+  if (!response.ok) throw new Error(`/get/thresholds answered ${response.status}`);
+  const data = await response.json();
+  return data;
+}
+
+// Live values are copied INTO DEMO_STATUS (not a new object), so zone, windows,
+// schedule and the thresholds are kept, and panels.js keeps working.
 async function getStatus() {
   try {
-    // ask all three at once instead of one after another
+    const wasDemo = DEMO_STATUS.demo; // were we disconnected before this check?   ← NEW (step 2)
+
+    // ask all four at once instead of one after another
     const [lux, temp, angle, autoMode] = await Promise.all([
       getNumber('/get/lightlevel'),
       getNumber('/get/temp'),
@@ -68,6 +79,21 @@ async function getStatus() {
       angle: angle === null ? DEMO_STATUS.angle : Math.round(angle),
       mode: autoMode === null ? DEMO_STATUS.mode : (autoMode === 1 ? 'auto' : 'manual'),
     });
+
+    // Just connected (or reconnected): load the ESP32's thresholds once   ← NEW (step 3)
+    if (wasDemo) {
+      try {
+        const t = await getThresholds();
+        Object.assign(DEMO_STATUS, {
+          minTemp: t.T_low,
+          maxTemp: t.T_high,
+          minLux: t.L_low,
+          maxLux: t.L_high,
+        });
+      } catch (err) {
+        console.warn('Could not read thresholds:', err.message);
+      }
+    }
   } catch (err) {
     if (!DEMO_STATUS.demo) {
       // we were live and lost the ESP32: put the demo numbers back
