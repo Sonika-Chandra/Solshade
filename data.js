@@ -55,7 +55,7 @@ async function getNumber(path) {
 async function getStatus() {
   try {
     // ask all three at once instead of one after another
-    const [lux, temp, angle] = await Promise.all([
+    const [lux, temp, angle, autoMode] = await Promise.all([
       getNumber('/get/lightlevel'),
       getNumber('/get/temp'),
       getNumber('/get/angle'),
@@ -67,7 +67,6 @@ async function getStatus() {
       indoorTemp: temp === null ? null : Math.round(temp * 10) / 10,
       angle: angle === null ? DEMO_STATUS.angle : Math.round(angle),
       mode: autoMode === null ? DEMO_STATUS.mode : (autoMode === 1 ? 'auto' : 'manual'),
-    });
     });
   } catch (err) {
     if (!DEMO_STATUS.demo) {
