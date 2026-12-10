@@ -38,6 +38,10 @@ const DEMO_LIVE_FIELDS = {
   angle: DEMO_STATUS.angle,
   lux: DEMO_STATUS.lux,
   indoorTemp: DEMO_STATUS.indoorTemp,
+  minTemp: DEMO_STATUS.minTemp,
+  maxTemp: DEMO_STATUS.maxTemp,
+  minLux: DEMO_STATUS.minLux,
+  maxLux: DEMO_STATUS.maxLux,
 };
 
 // Asks one /get/... address and turns the reply ("23.5") into a number.
@@ -50,16 +54,34 @@ async function getNumber(path) {
   return Number.isNaN(n) ? null : n;
 }
 
+async function getThresholds() {
+  const res = await fetch('/get/thresholds', { cache: 'no-store' });
+  if (!res.ok) throw new Error(`/get/thresholds answered ${res.status}`);
+  const values = await res.json();
+  const asNumber = (value) => {
+    const number = typeof value === 'number' ? value : parseFloat(value);
+    return Number.isFinite(number) ? number : null;
+  };
+
+  return {
+    minTemp: asNumber(values.T_low),
+    maxTemp: asNumber(values.T_high),
+    minLux: asNumber(values.L_low),
+    maxLux: asNumber(values.L_high),
+  };
+}
+
 // Live values are copied INTO DEMO_STATUS (not a new object), so zone, windows,
 // schedule and the thresholds are kept, and panels.js keeps working.
 async function getStatus() {
   try {
-    // ask all three at once instead of one after another
-    const [lux, temp, angle] = await Promise.all([
+    // Ask the ESP32 in parallel; thresholds can fail without blocking live sensor data.
+    const [lux, temp, angle, autoMode, thresholds] = await Promise.all([
       getNumber('/get/lightlevel'),
       getNumber('/get/temp'),
       getNumber('/get/angle'),
       getNumber('/get/mode').catch(() => null), // 1 = auto, 0 = manual
+      getThresholds().catch(() => null),
     ]);
     Object.assign(DEMO_STATUS, {
       demo: false,
@@ -67,7 +89,10 @@ async function getStatus() {
       indoorTemp: temp === null ? null : Math.round(temp * 10) / 10,
       angle: angle === null ? DEMO_STATUS.angle : Math.round(angle),
       mode: autoMode === null ? DEMO_STATUS.mode : (autoMode === 1 ? 'auto' : 'manual'),
-    });
+      minTemp: thresholds?.minTemp ?? DEMO_STATUS.minTemp,
+      maxTemp: thresholds?.maxTemp ?? DEMO_STATUS.maxTemp,
+      minLux: thresholds?.minLux ?? DEMO_STATUS.minLux,
+      maxLux: thresholds?.maxLux ?? DEMO_STATUS.maxLux,
     });
   } catch (err) {
     if (!DEMO_STATUS.demo) {

@@ -41,7 +41,7 @@ const mod = (a, n) => ((a % n) + n) % n;
 // The selected option is always the one at the top: mod(rot, 4).
 let rot = 2;          // start on "Manual control"
 let prevRot = rot;
-let status = DEMO_STATUS;
+let currentStatus = DEMO_STATUS;
 
 // ---------- Elements ----------
 
@@ -147,7 +147,7 @@ function render() {
   prevRot = rot;
 
   // Panels
-  panel.innerHTML = PANELS[OPTIONS[sel].id](status);
+  panel.innerHTML = PANELS[OPTIONS[sel].id](currentStatus);
 
   hint.textContent = isMobile ? '‹ swipe to turn ›' : '← → or drag to turn · click an option';
 }
@@ -155,8 +155,8 @@ function render() {
 // Updates the small labels under each option on the ring
 function renderStatus() {
   const subs = {
-    light: `${status.lux ?? '—'}`,
-    temp: `${status.indoorTemp ?? '—'}°C inside`,
+    light: `${currentStatus.lux ?? '—'}`,
+    temp: `${currentStatus.indoorTemp ?? '—'}°C inside`,
     manual: '',
     schedule: 'Next 15:30',
   };
@@ -228,8 +228,17 @@ function panelBusy() {
 let lastShown = '';
 
 async function poll() {
-  status = await getStatus();
-  const snapshot = JSON.stringify(status);
+  currentStatus = await getStatus();
+  const snapshot = JSON.stringify(currentStatus);
+  const autoToggle = document.getElementById('auto-toggle');
+  if (autoToggle) {
+    const isAuto = currentStatus.mode === 'auto';
+    autoToggle.checked = isAuto;
+    document.getElementById('angle-slider').disabled = isAuto;
+    panelBox.querySelectorAll('[data-angle]').forEach((btn) => {
+      btn.disabled = isAuto;
+    });
+  }
   if (snapshot === lastShown || panelBusy()) return; // nothing new, or user is busy
   lastShown = snapshot;
   renderStatus();
@@ -250,7 +259,7 @@ panelBox.addEventListener('change', (e) => {
 
     setMode(e.target.checked ? 1 : 0); // 1 = auto, 0 = manual
 });
-  panel.innerHTML = PANELS[OPTIONS[mod(rot, 4)].id](status); // only the panel, not the flower
+  panel.innerHTML = PANELS[OPTIONS[mod(rot, 4)].id](currentStatus); // only the panel, not the flower
 
 
 poll();
