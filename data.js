@@ -59,12 +59,15 @@ async function getStatus() {
       getNumber('/get/lightlevel'),
       getNumber('/get/temp'),
       getNumber('/get/angle'),
+      getNumber('/get/mode').catch(() => null), // 1 = auto, 0 = manual
     ]);
     Object.assign(DEMO_STATUS, {
       demo: false,
       lux: lux === null ? null : Math.round(lux),
       indoorTemp: temp === null ? null : Math.round(temp * 10) / 10,
       angle: angle === null ? DEMO_STATUS.angle : Math.round(angle),
+      mode: autoMode === null ? DEMO_STATUS.mode : (autoMode === 1 ? 'auto' : 'manual'),
+    });
     });
   } catch (err) {
     if (!DEMO_STATUS.demo) {
